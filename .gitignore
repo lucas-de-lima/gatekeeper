@@ -1,7 +1,0 @@
-# Runtime & Harness exclusions
-.harness/runs/
-.harness-local/
-*.log
-.env
-.env.*
-!.env.example
