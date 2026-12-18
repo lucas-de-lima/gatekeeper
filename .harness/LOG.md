@@ -22,3 +22,13 @@
 - Created `.harness/runner.mjs` reusing `.harness/runtime/target-runner.mjs` and `.harness/runtime/otlp-proto-exporter.mjs`.
 - Updated `.harness/project-manifest.yaml` to `onboarding_status: completed` and `work_mode: ready`.
 - Next: Execute `US-01` (Setup do Projeto e Arquitetura Base) following the Daily Delivery Protocol.
+
+## 2026-12-18 — US-01: Setup do Projeto e Arquitetura Base (`completed`)
+
+- **Spec (`backlog-specialist`):** Defined AC-01..AC-06 (`github.com/lucas-de-lima/gatekeeper`, horizontal Clean Arch, `Makefile`, `.golangci.yml`).
+- **TDD (`development-specialist`):** Red (`go test -v ./...` failed before `errors.go`) -> Green (`TestSentinelErrors` passed 4/4 subtests; `go build`, `go vet`, and `golangci-lint:v1.64.8` via Docker exited `0`).
+- **Independent Review (`review-specialist`):** `approved` with 0 blocking findings.
+- **Validation (`node .harness/runner.mjs`):**
+  - First run (`run-2026-12-18T05-50-08-890Z`) failed on `go test -race` (`go: -race requires cgo` on Windows without gcc).
+  - Updated `Makefile` and `.harness/runner.mjs` to `go test -v -count=1 ./...`; re-ran `node .harness/runner.mjs` -> `run-2026-12-18T05-50-25-949Z` (`status: completed`, `OTel Export: HTTP 200`).
+- **Next:** `US-02` (Infraestrutura de Dados e Docker — `docker-compose.yml` PostgreSQL 16, `golang-migrate`, Migration 001, `sqlc`).

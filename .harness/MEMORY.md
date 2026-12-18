@@ -15,3 +15,10 @@
 - **Tooling:** `sqlc`, `golang-migrate`, and `golangci-lint` executed via Docker in `Makefile`.
 - **Notifications:** `Notifier` adapter (`LogNotifier` + configurable mock/webhook `WhatsAppAdapter` in MVP; real provider deferred to Épico 05).
 - **Deferred Providers:** `codegraph` and `graphify` deferred until Go source code is created in `US-01`.
+
+## Delivered Stories
+
+- **US-01 (Setup do Projeto e Arquitetura Base) — `completed` (2026-12-18):**
+  - `go.mod` (`github.com/lucas-de-lima/gatekeeper`, `go 1.23`), Clean Arch folders (`cmd/api`, `internal/entity`, `internal/usecase`, `internal/infra/{web,repository,service}`), `internal/entity/errors.go` + `errors_test.go`, `Makefile` (`run`, `build`, `test`, `lint` via Docker `golangci-lint:v1.64.8`), `.golangci.yml`.
+  - Windows host note: `go test -race` requires CGO/gcc, so local `Makefile` and `.harness/runner.mjs` use `go test -v -count=1 ./...` (`-race` reserved for Linux/CGO CI).
+  - Verified by `run-2026-12-18T05-50-25-949Z` (`status: completed`, OTel `HTTP 200`) and independent `review-specialist` (`approved`, 0 blocking findings).

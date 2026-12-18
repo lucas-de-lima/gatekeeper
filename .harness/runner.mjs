@@ -16,7 +16,7 @@ const checks = hasGoMod
       {
         id: "go-test",
         cmd: "go",
-        args: ["test", "-race", "./..."],
+        args: ["test", "-v", "-count=1", "./..."],
         description: "Run Go test suite",
       },
     ]
