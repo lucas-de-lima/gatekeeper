@@ -1,0 +1,12 @@
+schema_version: 1
+workspace_kind: managed_target
+target_id: gatekeeper
+harness_version: "0.2.0"
+harness_source: "portable-engineering-harness"
+onboarding_status: pending
+work_mode: onboarding
+installed_at: "2026-12-18T01:51:00-03:00"
+providers_config: ".harness/blueprint/providers.snapshot.json"
+notes:
+  - Phase A physical installation completed cleanly without pre-scanning project architecture or running target tools.
+  - Run Phase B AI-first progressive onboarding (Passes 0-6) in an isolated agent session opening this repository as primary workspace.
