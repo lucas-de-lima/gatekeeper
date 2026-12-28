@@ -84,7 +84,8 @@ func main() {
 	residentHandler := handler.NewResidentHandler(createResidentUC, listResidentsUC, log)
 
 	orderRepo := repository.NewOrderRepository(queries)
-	registerOrderUC := usecase.NewRegisterOrder(orderRepo, nil)
+	notifier := service.NewLogNotifier(log)
+	registerOrderUC := usecase.NewRegisterOrder(orderRepo, notifier)
 	listOrdersUC := usecase.NewListOrders(orderRepo)
 	deliverOrderUC := usecase.NewDeliverOrder(orderRepo)
 	orderHandler := handler.NewOrderHandler(registerOrderUC, listOrdersUC, deliverOrderUC, log)
