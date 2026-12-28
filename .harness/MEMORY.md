@@ -72,3 +72,19 @@
 - **US-11 & US-12 (Notifier Adapter & WhatsAppAdapter MVP) — `completed` (2026-12-28):**
   - `internal/entity/notifier.go`, `internal/infra/service/log_notifier.go` + `_test.go`, `internal/infra/service/whatsapp_adapter.go` + `_test.go`, wired into `RegisterOrder` in `cmd/api/main.go`.
   - Commit `e50def7` (`run-2026-12-28T03-26-03-191Z`).
+
+## Verification & Quality Gates (2026-12-28)
+
+- **`go test -race -count=1 ./...` (Docker `golang:1.26`):** PASS (0 data races, exit code `0`).
+- **Independent Review (`review-specialist`):** `approved`, 0 blocking findings (4 non-blocking recommendations noted below).
+- **E2E Infra:** `docker-compose.e2e.yml` (`postgres:16-alpine`, `tmpfs`, port `5433`, no hardcoded `container_name`) and `Makefile` targets `test-race` / `test-e2e` added (commit `e6cba62`).
+
+## Next Steps
+
+1. Write the black-box `//go:build e2e` test suite against `make test-e2e` (isolated 2-tenant fixtures, migrations up/down, `POST /api/v1/login`, units/residents, orders check-in/list/deliver, mock WhatsApp webhook, cross-tenant isolation checks, and redacted artifacts).
+2. Address the 4 non-blocking recommendations from `review-specialist`:
+   - Add a `userResponse` DTO in `internal/infra/web/handler/user_handler.go` (`List`) instead of encoding `[]entity.User` directly.
+   - Validate `webhookURL` scheme (`http`/`https`) and host in `internal/infra/service/whatsapp_adapter.go`, and log notifier errors in `usecase/order.go`.
+   - Enforce bcrypt's 72-byte upper bound in `internal/usecase/create_user.go`.
+   - Validate `status` query parameter against an explicit allowlist (`PENDING`, `DELIVERED`, `CANCELED`) in `ListOrders`.
+3. Implement post-login tenant selection/switching endpoint (`switch-tenant` / `select-tenant`) with short-lived `purpose: "tenant_selection"` token when a user belongs to multiple memberships.

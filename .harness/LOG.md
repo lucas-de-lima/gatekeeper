@@ -67,3 +67,5 @@
 - **US-07 & US-08 (`e4a662d`):** Units & Residents (`migrations/000002`, CRUD/search handlers). Validation: `run-2026-12-28T03-23-16-850Z`.
 - **US-09, US-10, US-13 & US-14 (`73146ce`):** Orders lifecycle & history/date filters (`migrations/000003`, `POST/GET /api/v1/orders`, `POST /api/v1/orders/{id}/deliver`). Validation: `run-2026-12-28T03-25-04-850Z`.
 - **US-11 & US-12 (`e50def7`):** `Notifier` adapter, `LogNotifier`, and `WhatsAppAdapter`. Validation: `run-2026-12-28T03-26-03-191Z`.
+- **Verification & E2E Infra (`e6cba62`):** `go test -race -count=1 ./...` passed in Docker (`golang:1.26`, 0 data races); `review-specialist` returned `approved` (0 blocking findings, 4 non-blocking recommendations); added `docker-compose.e2e.yml` and `Makefile` targets `test-race` / `test-e2e`.
+- **Next:** Author black-box `//go:build e2e` suite for `make test-e2e`, address the 4 non-blocking review items, and add post-login tenant selection/switching endpoint.
