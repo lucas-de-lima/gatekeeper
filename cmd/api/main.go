@@ -61,14 +61,31 @@ func main() {
 		os.Exit(1)
 	}
 
-	hasher := service.NewBcryptHasher()
+	hasher, err := service.NewBcryptHasher()
+	if err != nil {
+		log.Error("failed to initialize bcrypt hasher", "error", err)
+		os.Exit(1)
+	}
 	userRepo := repository.NewUserRepository(db.New(pool))
 	authUC := usecase.NewAuthenticateUser(userRepo, hasher, tokenGen, cfg.JWTTTL, hasher.DummyHash())
 	authHandler := handler.NewAuthHandler(authUC, log)
 
 	router := chi.NewRouter()
 	router.Use(chimw.RequestID)
+	router.Use(chimw.Recoverer)
 	router.Use(middleware.RequestLogger(log))
+	router.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		w.Header().Set("Content-Type", "application/json")
+		if err := pool.Ping(ctx); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"status":"unavailable"}` + "\n"))
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"status":"ok"}` + "\n"))
+	})
 	router.Post("/api/v1/login", authHandler.Login)
 
 	srv := &http.Server{

@@ -7,7 +7,10 @@ import (
 )
 
 func TestBcryptHasher_HashAndCompare(t *testing.T) {
-	hasher := service.NewBcryptHasher()
+	hasher, err := service.NewBcryptHasher()
+	if err != nil {
+		t.Fatalf("expected no error creating hasher, got %v", err)
+	}
 
 	hash, err := hasher.Hash("correct-horse-battery-staple")
 	if err != nil {
@@ -27,7 +30,10 @@ func TestBcryptHasher_HashAndCompare(t *testing.T) {
 }
 
 func TestBcryptHasher_EmptyInputs(t *testing.T) {
-	hasher := service.NewBcryptHasher()
+	hasher, err := service.NewBcryptHasher()
+	if err != nil {
+		t.Fatalf("expected no error creating hasher, got %v", err)
+	}
 
 	if _, err := hasher.Hash(""); err == nil {
 		t.Fatal("expected error hashing empty password, got nil")

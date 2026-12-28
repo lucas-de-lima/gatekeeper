@@ -26,20 +26,31 @@ func TestGeneratedSchemaTypes(t *testing.T) {
 		t.Fatalf("unexpected tenant fields: %+v", tenant)
 	}
 
-	user := db.User{
+	identity := db.Identity{
 		ID:           id,
-		TenantID:     tenantID,
 		Name:         "Jane Gatekeeper",
 		Email:        "jane@acme.example",
 		PasswordHash: "hashed",
-		Role:         "GATEKEEPER",
-		Active:       true,
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
 
-	if user.TenantID != tenantID || user.Role != "GATEKEEPER" || !user.Active {
-		t.Fatalf("unexpected user fields: %+v", user)
+	if identity.Email != "jane@acme.example" {
+		t.Fatalf("unexpected identity fields: %+v", identity)
+	}
+
+	membership := db.Membership{
+		ID:         uuid.New(),
+		IdentityID: identity.ID,
+		TenantID:   tenantID,
+		Role:       "GATEKEEPER",
+		Active:     true,
+		CreatedAt:  now,
+		UpdatedAt:  now,
+	}
+
+	if membership.TenantID != tenantID || membership.Role != "GATEKEEPER" || !membership.Active {
+		t.Fatalf("unexpected membership fields: %+v", membership)
 	}
 
 	createTenant := db.CreateTenantParams{
@@ -52,17 +63,25 @@ func TestGeneratedSchemaTypes(t *testing.T) {
 		t.Fatalf("unexpected CreateTenantParams: %+v", createTenant)
 	}
 
-	createUser := db.CreateUserParams{
-		ID:           id,
-		TenantID:     tenantID,
-		Name:         user.Name,
-		Email:        user.Email,
-		PasswordHash: user.PasswordHash,
-		Role:         user.Role,
-		Active:       user.Active,
+	createIdentity := db.CreateIdentityParams{
+		ID:           identity.ID,
+		Name:         identity.Name,
+		Email:        identity.Email,
+		PasswordHash: identity.PasswordHash,
 	}
-	if createUser.Email != user.Email {
-		t.Fatalf("unexpected CreateUserParams: %+v", createUser)
+	if createIdentity.Email != identity.Email {
+		t.Fatalf("unexpected CreateIdentityParams: %+v", createIdentity)
+	}
+
+	createMembership := db.CreateMembershipParams{
+		ID:         membership.ID,
+		IdentityID: membership.IdentityID,
+		TenantID:   membership.TenantID,
+		Role:       membership.Role,
+		Active:     membership.Active,
+	}
+	if createMembership.Role != membership.Role {
+		t.Fatalf("unexpected CreateMembershipParams: %+v", createMembership)
 	}
 
 	var _ *db.Queries

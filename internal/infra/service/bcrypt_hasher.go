@@ -14,11 +14,14 @@ type BcryptHasher struct {
 }
 
 // NewBcryptHasher constructs a BcryptHasher with a precomputed dummy hash for timing parity.
-func NewBcryptHasher() *BcryptHasher {
-	dummy, _ := bcrypt.GenerateFromPassword([]byte("dummy-timing-parity-password"), bcrypt.DefaultCost)
+func NewBcryptHasher() (*BcryptHasher, error) {
+	dummy, err := bcrypt.GenerateFromPassword([]byte("dummy-timing-parity-password"), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, fmt.Errorf("bcrypt: failed to generate dummy hash: %w", err)
+	}
 	return &BcryptHasher{
 		dummyHash: string(dummy),
-	}
+	}, nil
 }
 
 // Hash hashes a plaintext password with bcrypt.DefaultCost.

@@ -57,6 +57,12 @@ func TestAuthHandler_LoginSuccess(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "application/json") {
 		t.Errorf("expected application/json Content-Type, got %q", ct)
 	}
+	if cc := rec.Header().Get("Cache-Control"); cc != "no-store" {
+		t.Errorf("expected Cache-Control: no-store, got %q", cc)
+	}
+	if pragma := rec.Header().Get("Pragma"); pragma != "no-cache" {
+		t.Errorf("expected Pragma: no-cache, got %q", pragma)
+	}
 	body := rec.Body.String()
 	if strings.Contains(body, "password_hash") {
 		t.Errorf("response must not contain password_hash: %s", body)
@@ -126,5 +132,18 @@ func TestAuthHandler_InternalError(t *testing.T) {
 
 	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("expected 500, got %d", rec.Code)
+	}
+}
+
+func TestAuthHandler_BodyTooLarge(t *testing.T) {
+	h := handler.NewAuthHandler(&fakeAuthExecutor{}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	oversized := `{"email":"a@b.com","password":"` + strings.Repeat("x", 16<<10) + `"}`
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/login", strings.NewReader(oversized))
+	rec := httptest.NewRecorder()
+
+	h.Login(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for body exceeding 16 KiB, got %d", rec.Code)
 	}
 }

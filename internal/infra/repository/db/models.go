@@ -11,6 +11,27 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Identity struct {
+	ID           uuid.UUID
+	Name         string
+	Email        string
+	PasswordHash string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	DeletedAt    pgtype.Timestamptz
+}
+
+type Membership struct {
+	ID         uuid.UUID
+	IdentityID uuid.UUID
+	TenantID   uuid.UUID
+	Role       string
+	Active     bool
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+	DeletedAt  pgtype.Timestamptz
+}
+
 type Tenant struct {
 	ID        uuid.UUID
 	Name      string
@@ -18,17 +39,4 @@ type Tenant struct {
 	Status    string
 	CreatedAt time.Time
 	UpdatedAt time.Time
-}
-
-type User struct {
-	ID           uuid.UUID
-	TenantID     uuid.UUID
-	Name         string
-	Email        string
-	PasswordHash string
-	Role         string
-	Active       bool
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
-	DeletedAt    pgtype.Timestamptz
 }

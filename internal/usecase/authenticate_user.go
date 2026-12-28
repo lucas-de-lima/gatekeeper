@@ -93,7 +93,10 @@ func (uc *AuthenticateUser) Execute(ctx context.Context, input AuthenticateUserI
 		return nil, err
 	}
 
-	if !user.Active {
+	if !user.Active || user.TenantStatus != "ACTIVE" {
+		if uc.dummyHash != "" {
+			_ = uc.hasher.Compare(uc.dummyHash, input.Password)
+		}
 		return nil, entity.ErrUnauthorized
 	}
 

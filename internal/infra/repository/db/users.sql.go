@@ -7,43 +7,71 @@ package db
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 )
 
-const createUser = `-- name: CreateUser :one
-INSERT INTO users (id, tenant_id, name, email, password_hash, role, active)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, tenant_id, name, email, password_hash, role, active, created_at, updated_at, deleted_at
+const createIdentity = `-- name: CreateIdentity :one
+INSERT INTO identities (id, name, email, password_hash)
+VALUES ($1, $2, $3, $4)
+RETURNING id, name, email, password_hash, created_at, updated_at, deleted_at
 `
 
-type CreateUserParams struct {
+type CreateIdentityParams struct {
 	ID           uuid.UUID
-	TenantID     uuid.UUID
 	Name         string
 	Email        string
 	PasswordHash string
-	Role         string
-	Active       bool
 }
 
-func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRow(ctx, createUser,
+func (q *Queries) CreateIdentity(ctx context.Context, arg CreateIdentityParams) (Identity, error) {
+	row := q.db.QueryRow(ctx, createIdentity,
 		arg.ID,
-		arg.TenantID,
 		arg.Name,
 		arg.Email,
 		arg.PasswordHash,
-		arg.Role,
-		arg.Active,
 	)
-	var i User
+	var i Identity
 	err := row.Scan(
 		&i.ID,
-		&i.TenantID,
 		&i.Name,
 		&i.Email,
 		&i.PasswordHash,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const createMembership = `-- name: CreateMembership :one
+INSERT INTO memberships (id, identity_id, tenant_id, role, active)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, identity_id, tenant_id, role, active, created_at, updated_at, deleted_at
+`
+
+type CreateMembershipParams struct {
+	ID         uuid.UUID
+	IdentityID uuid.UUID
+	TenantID   uuid.UUID
+	Role       string
+	Active     bool
+}
+
+func (q *Queries) CreateMembership(ctx context.Context, arg CreateMembershipParams) (Membership, error) {
+	row := q.db.QueryRow(ctx, createMembership,
+		arg.ID,
+		arg.IdentityID,
+		arg.TenantID,
+		arg.Role,
+		arg.Active,
+	)
+	var i Membership
+	err := row.Scan(
+		&i.ID,
+		&i.IdentityID,
+		&i.TenantID,
 		&i.Role,
 		&i.Active,
 		&i.CreatedAt,
@@ -54,17 +82,45 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, tenant_id, name, email, password_hash, role, active, created_at, updated_at, deleted_at
-FROM users
-WHERE email = $1 AND deleted_at IS NULL
+SELECT
+    i.id,
+    m.tenant_id,
+    t.status AS tenant_status,
+    i.name,
+    i.email,
+    i.password_hash,
+    m.role,
+    m.active,
+    i.created_at,
+    i.updated_at
+FROM identities i
+INNER JOIN memberships m ON m.identity_id = i.id AND m.deleted_at IS NULL
+INNER JOIN tenants t ON t.id = m.tenant_id
+WHERE LOWER(i.email) = LOWER($1) AND i.deleted_at IS NULL
+ORDER BY m.created_at ASC
+LIMIT 1
 `
 
-func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
-	row := q.db.QueryRow(ctx, getUserByEmail, email)
-	var i User
+type GetUserByEmailRow struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	TenantStatus string
+	Name         string
+	Email        string
+	PasswordHash string
+	Role         string
+	Active       bool
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+func (q *Queries) GetUserByEmail(ctx context.Context, lower string) (GetUserByEmailRow, error) {
+	row := q.db.QueryRow(ctx, getUserByEmail, lower)
+	var i GetUserByEmailRow
 	err := row.Scan(
 		&i.ID,
 		&i.TenantID,
+		&i.TenantStatus,
 		&i.Name,
 		&i.Email,
 		&i.PasswordHash,
@@ -72,67 +128,55 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.Active,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-		&i.DeletedAt,
-	)
-	return i, err
-}
-
-const getUserByID = `-- name: GetUserByID :one
-SELECT id, tenant_id, name, email, password_hash, role, active, created_at, updated_at, deleted_at
-FROM users
-WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL
-`
-
-type GetUserByIDParams struct {
-	TenantID uuid.UUID
-	ID       uuid.UUID
-}
-
-func (q *Queries) GetUserByID(ctx context.Context, arg GetUserByIDParams) (User, error) {
-	row := q.db.QueryRow(ctx, getUserByID, arg.TenantID, arg.ID)
-	var i User
-	err := row.Scan(
-		&i.ID,
-		&i.TenantID,
-		&i.Name,
-		&i.Email,
-		&i.PasswordHash,
-		&i.Role,
-		&i.Active,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-		&i.DeletedAt,
 	)
 	return i, err
 }
 
 const listUsersByTenant = `-- name: ListUsersByTenant :many
-SELECT id, tenant_id, name, email, password_hash, role, active, created_at, updated_at, deleted_at
-FROM users
-WHERE tenant_id = $1 AND deleted_at IS NULL
-ORDER BY name ASC
+SELECT
+    i.id,
+    m.tenant_id,
+    i.name,
+    i.email,
+    m.role,
+    m.active,
+    i.created_at,
+    i.updated_at
+FROM identities i
+INNER JOIN memberships m ON m.identity_id = i.id AND m.deleted_at IS NULL
+WHERE m.tenant_id = $1 AND i.deleted_at IS NULL
+ORDER BY i.name ASC
 `
 
-func (q *Queries) ListUsersByTenant(ctx context.Context, tenantID uuid.UUID) ([]User, error) {
+type ListUsersByTenantRow struct {
+	ID        uuid.UUID
+	TenantID  uuid.UUID
+	Name      string
+	Email     string
+	Role      string
+	Active    bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (q *Queries) ListUsersByTenant(ctx context.Context, tenantID uuid.UUID) ([]ListUsersByTenantRow, error) {
 	rows, err := q.db.Query(ctx, listUsersByTenant, tenantID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []User{}
+	items := []ListUsersByTenantRow{}
 	for rows.Next() {
-		var i User
+		var i ListUsersByTenantRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.TenantID,
 			&i.Name,
 			&i.Email,
-			&i.PasswordHash,
 			&i.Role,
 			&i.Active,
 			&i.CreatedAt,
 			&i.UpdatedAt,
-			&i.DeletedAt,
 		); err != nil {
 			return nil, err
 		}

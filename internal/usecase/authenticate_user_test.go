@@ -49,6 +49,7 @@ func TestAuthenticateUser_Success(t *testing.T) {
 	user := &entity.User{
 		ID:           uuid.New(),
 		TenantID:     uuid.New(),
+		TenantStatus: "ACTIVE",
 		Name:         "Alice",
 		Email:        "alice@example.com",
 		PasswordHash: "$2a$10$hashed",
@@ -119,11 +120,13 @@ func TestAuthenticateUser_InactiveUser(t *testing.T) {
 	repo := &fakeUserRepo{user: &entity.User{
 		ID:           uuid.New(),
 		TenantID:     uuid.New(),
+		TenantStatus: "ACTIVE",
 		Email:        "alice@example.com",
 		PasswordHash: "hashed",
 		Active:       false,
 	}}
-	uc := usecase.NewAuthenticateUser(repo, &fakeHasher{}, &fakeTokenGen{}, time.Hour, "dummy")
+	hasher := &fakeHasher{err: errors.New("mismatch")}
+	uc := usecase.NewAuthenticateUser(repo, hasher, &fakeTokenGen{}, time.Hour, "dummy-hash")
 
 	_, err := uc.Execute(context.Background(), usecase.AuthenticateUserInput{
 		Email:    "alice@example.com",
@@ -132,12 +135,40 @@ func TestAuthenticateUser_InactiveUser(t *testing.T) {
 	if !errors.Is(err, entity.ErrUnauthorized) {
 		t.Fatalf("expected ErrUnauthorized for inactive user, got %v", err)
 	}
+	if !hasher.called || hasher.hash != "dummy-hash" {
+		t.Errorf("expected dummy hash compare to run for inactive user, got called=%v hash=%q", hasher.called, hasher.hash)
+	}
+}
+
+func TestAuthenticateUser_SuspendedTenant(t *testing.T) {
+	repo := &fakeUserRepo{user: &entity.User{
+		ID:           uuid.New(),
+		TenantID:     uuid.New(),
+		TenantStatus: "SUSPENDED",
+		Email:        "alice@example.com",
+		PasswordHash: "hashed",
+		Active:       true,
+	}}
+	hasher := &fakeHasher{err: errors.New("mismatch")}
+	uc := usecase.NewAuthenticateUser(repo, hasher, &fakeTokenGen{}, time.Hour, "dummy-hash")
+
+	_, err := uc.Execute(context.Background(), usecase.AuthenticateUserInput{
+		Email:    "alice@example.com",
+		Password: "secret",
+	})
+	if !errors.Is(err, entity.ErrUnauthorized) {
+		t.Fatalf("expected ErrUnauthorized for suspended tenant, got %v", err)
+	}
+	if !hasher.called || hasher.hash != "dummy-hash" {
+		t.Errorf("expected dummy hash compare to run for suspended tenant, got called=%v hash=%q", hasher.called, hasher.hash)
+	}
 }
 
 func TestAuthenticateUser_WrongPassword(t *testing.T) {
 	repo := &fakeUserRepo{user: &entity.User{
 		ID:           uuid.New(),
 		TenantID:     uuid.New(),
+		TenantStatus: "ACTIVE",
 		Email:        "alice@example.com",
 		PasswordHash: "hashed",
 		Active:       true,

@@ -33,6 +33,7 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*entity
 	return &entity.User{
 		ID:           row.ID,
 		TenantID:     row.TenantID,
+		TenantStatus: row.TenantStatus,
 		Name:         row.Name,
 		Email:        row.Email,
 		PasswordHash: row.PasswordHash,

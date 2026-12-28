@@ -1,7 +1,7 @@
 schema_version: 1
 workspace_kind: managed_target
 target_id: gatekeeper
-harness_version: "0.2.0"
+harness_version: "1.5.1"
 harness_source: "portable-engineering-harness"
 onboarding_status: completed
 work_mode: ready

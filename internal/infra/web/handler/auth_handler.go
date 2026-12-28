@@ -12,7 +12,7 @@ import (
 	"github.com/lucas-de-lima/gatekeeper/internal/usecase"
 )
 
-const maxLoginBodyBytes = 1 << 20 // 1 MiB
+const maxLoginBodyBytes = 16 << 10 // 16 KiB
 
 // AuthExecutor defines the authentication use-case interface consumed by AuthHandler.
 type AuthExecutor interface {
@@ -73,6 +73,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Pragma", "no-cache")
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(out)
 }
