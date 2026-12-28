@@ -83,6 +83,12 @@ func main() {
 	listResidentsUC := usecase.NewListResidents(residentRepo)
 	residentHandler := handler.NewResidentHandler(createResidentUC, listResidentsUC, log)
 
+	orderRepo := repository.NewOrderRepository(queries)
+	registerOrderUC := usecase.NewRegisterOrder(orderRepo, nil)
+	listOrdersUC := usecase.NewListOrders(orderRepo)
+	deliverOrderUC := usecase.NewDeliverOrder(orderRepo)
+	orderHandler := handler.NewOrderHandler(registerOrderUC, listOrdersUC, deliverOrderUC, log)
+
 	router := chi.NewRouter()
 	router.Use(chimw.RequestID)
 	router.Use(chimw.Recoverer)
@@ -116,6 +122,9 @@ func main() {
 			r.Get("/api/v1/units", unitHandler.List)
 			r.Post("/api/v1/residents", residentHandler.Create)
 			r.Get("/api/v1/residents", residentHandler.List)
+			r.Post("/api/v1/orders", orderHandler.Create)
+			r.Get("/api/v1/orders", orderHandler.List)
+			r.Post("/api/v1/orders/{id}/deliver", orderHandler.Deliver)
 		})
 	})
 

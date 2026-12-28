@@ -32,6 +32,22 @@ type Membership struct {
 	DeletedAt  pgtype.Timestamptz
 }
 
+type Order struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	UnitID       uuid.UUID
+	ResidentID   pgtype.UUID
+	ReceivedBy   uuid.UUID
+	Origin       string
+	TrackingCode pgtype.Text
+	Status       string
+	ReceiverName pgtype.Text
+	ReceiverDoc  pgtype.Text
+	DeliveredAt  pgtype.Timestamptz
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
 type Resident struct {
 	ID        uuid.UUID
 	TenantID  uuid.UUID
