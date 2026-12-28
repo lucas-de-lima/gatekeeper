@@ -32,11 +32,32 @@ type Membership struct {
 	DeletedAt  pgtype.Timestamptz
 }
 
+type Resident struct {
+	ID        uuid.UUID
+	TenantID  uuid.UUID
+	UnitID    uuid.UUID
+	Name      string
+	Cpf       string
+	Phone     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	DeletedAt pgtype.Timestamptz
+}
+
 type Tenant struct {
 	ID        uuid.UUID
 	Name      string
 	Document  string
 	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type Unit struct {
+	ID        uuid.UUID
+	TenantID  uuid.UUID
+	Block     string
+	Number    string
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

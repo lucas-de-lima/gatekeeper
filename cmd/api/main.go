@@ -66,11 +66,22 @@ func main() {
 		log.Error("failed to initialize bcrypt hasher", "error", err)
 		os.Exit(1)
 	}
-	userRepo := repository.NewUserRepository(db.New(pool)).WithPool(pool)
+	queries := db.New(pool)
+	userRepo := repository.NewUserRepository(queries).WithPool(pool)
 	authUC := usecase.NewAuthenticateUser(userRepo, hasher, tokenGen, cfg.JWTTTL, hasher.DummyHash())
 	authHandler := handler.NewAuthHandler(authUC, log)
 	createUserUC := usecase.NewCreateUser(userRepo, hasher)
 	userHandler := handler.NewUserHandler(createUserUC, userRepo, log)
+
+	unitRepo := repository.NewUnitRepository(queries)
+	createUnitUC := usecase.NewCreateUnit(unitRepo)
+	listUnitsUC := usecase.NewListUnits(unitRepo)
+	unitHandler := handler.NewUnitHandler(createUnitUC, listUnitsUC, log)
+
+	residentRepo := repository.NewResidentRepository(queries)
+	createResidentUC := usecase.NewCreateResident(residentRepo, unitRepo)
+	listResidentsUC := usecase.NewListResidents(residentRepo)
+	residentHandler := handler.NewResidentHandler(createResidentUC, listResidentsUC, log)
 
 	router := chi.NewRouter()
 	router.Use(chimw.RequestID)
@@ -97,6 +108,14 @@ func main() {
 			r.Use(middleware.RequireRole("ADMIN"))
 			r.Post("/api/v1/users", userHandler.Create)
 			r.Get("/api/v1/users", userHandler.List)
+			r.Post("/api/v1/units", unitHandler.Create)
+		})
+
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.RequireRole("ADMIN", "GATEKEEPER"))
+			r.Get("/api/v1/units", unitHandler.List)
+			r.Post("/api/v1/residents", residentHandler.Create)
+			r.Get("/api/v1/residents", residentHandler.List)
 		})
 	})
 
