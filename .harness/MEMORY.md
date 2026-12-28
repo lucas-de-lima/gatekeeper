@@ -47,3 +47,28 @@
   - `internal/infra/web/handler/auth_handler.go` + `_test.go`: `POST /api/v1/login` (`http.MaxBytesReader` 1 MiB, `DisallowUnknownFields`, generic `401`).
   - `cmd/api/main.go`: minimal wiring (`pgxpool` ping, `chi` router with `RequestID` + `RequestLogger` + `POST /api/v1/login`, server timeouts, graceful shutdown).
   - Verified by `run-2026-12-23T01-36-41-747Z` (`status: completed`) and independent `review-specialist` (`approved`, 0 blocking findings).
+
+- **Harness 1.5.1 Upgrade & Phase 0 (Hardening + `identities`/`memberships` + `/healthz`) — `completed` (2026-12-28):**
+  - `migrations/000001_init_tenants_and_users.{up,down}.sql`: replaced `users` with `identities` (partial unique index on `LOWER(email) WHERE deleted_at IS NULL`) and `memberships` (partial unique index on `(identity_id, tenant_id) WHERE deleted_at IS NULL`).
+  - Hardened `bcrypt_hasher.go` (`NewBcryptHasher() (*BcryptHasher, error)`), `authenticate_user.go` (dummy compare on `!user.Active` and `tenant.Status != "ACTIVE"`), `auth_handler.go` (16 KiB body limit, `Cache-Control: no-store`, `Pragma: no-cache`), and `cmd/api/main.go` (`chimw.Recoverer`, `GET /healthz` with 2s ping timeout).
+  - Commit `e01ec3f` (`run-2026-12-28T03-18-40-219Z`).
+
+- **US-05 (Middleware de Tenant Context) — `completed` (2026-12-28):**
+  - `internal/infra/web/middleware/auth.go` + `auth_test.go`: `RequireAuth` (fail-closed `401`, injects `tenant_id`, `user_id`, `role` into context) and `RequireRole` (`403`).
+  - Commit `a31408a` (`run-2026-12-28T03-19-51-346Z`).
+
+- **US-06 (Gestão de Usuários — Backoffice Admin) — `completed` (2026-12-28):**
+  - `internal/usecase/create_user.go` + `_test.go`, `internal/infra/repository/user_repository.go` (transactional `Create` + `ListByTenant`), `internal/infra/web/handler/user_handler.go` + `_test.go` (`POST/GET /api/v1/users`, `ADMIN` only).
+  - Commit `3f4859e` (`run-2026-12-28T03-21-09-780Z`).
+
+- **US-07 & US-08 (Unidades & Moradores) — `completed` (2026-12-28):**
+  - `migrations/000002_init_units_and_residents.{up,down}.sql`, `sqlc` queries, pure entities, usecases, repositories, and handlers (`POST/GET /api/v1/units`, `POST/GET /api/v1/residents`).
+  - Commit `e4a662d` (`run-2026-12-28T03-23-16-850Z`).
+
+- **US-09, US-10, US-13 & US-14 (Orders Lifecycle & History Filter) — `completed` (2026-12-28):**
+  - `migrations/000003_init_orders.{up,down}.sql`, `sqlc` queries (with optional `status`, `unit_id`, `start_date`, `end_date`), `RegisterOrder`, `ListOrders`, `DeliverOrder`, and HTTP handlers (`POST/GET /api/v1/orders`, `POST /api/v1/orders/{id}/deliver`).
+  - Commit `73146ce` (`run-2026-12-28T03-25-04-850Z`).
+
+- **US-11 & US-12 (Notifier Adapter & WhatsAppAdapter MVP) — `completed` (2026-12-28):**
+  - `internal/entity/notifier.go`, `internal/infra/service/log_notifier.go` + `_test.go`, `internal/infra/service/whatsapp_adapter.go` + `_test.go`, wired into `RegisterOrder` in `cmd/api/main.go`.
+  - Commit `e50def7` (`run-2026-12-28T03-26-03-191Z`).

@@ -57,3 +57,13 @@
 - **Independent Review (`review-specialist`):** `approved` with 0 blocking findings (2 non-blocking notes: `!user.Active` returns before bcrypt compare; static dummy hash generation discards error).
 - **Validation (`node .harness/runner.mjs`):** `run-2026-12-23T01-36-41-747Z` (`status: completed`).
 - **Next:** `US-05` (Middleware de Tenant Context — intercept JWT, validate signature, inject `tenant_id` into `context.Context`).
+
+## 2026-12-28 — Harness 1.5.1 Revalidation & Autonomous MVP Delivery (`US-05`..`US-14` `completed`)
+
+- Upgraded Harness to `1.5.1` (25 new curated skills) and ran 3 parallel pillar revalidations (`architecture-specialist` + security, `review-specialist`, `backlog-specialist` + `qa-specialist`).
+- **Phase 0 (`e01ec3f`):** `identities` + `memberships` schema with partial unique indexes, auth hardening, `chimw.Recoverer`, `GET /healthz`. Validation: `run-2026-12-28T03-18-40-219Z`.
+- **US-05 (`a31408a`):** `RequireAuth` + `RequireRole` middleware. Validation: `run-2026-12-28T03-19-51-346Z`.
+- **US-06 (`3f4859e`):** Admin user management (`POST/GET /api/v1/users`). Validation: `run-2026-12-28T03-21-09-780Z`.
+- **US-07 & US-08 (`e4a662d`):** Units & Residents (`migrations/000002`, CRUD/search handlers). Validation: `run-2026-12-28T03-23-16-850Z`.
+- **US-09, US-10, US-13 & US-14 (`73146ce`):** Orders lifecycle & history/date filters (`migrations/000003`, `POST/GET /api/v1/orders`, `POST /api/v1/orders/{id}/deliver`). Validation: `run-2026-12-28T03-25-04-850Z`.
+- **US-11 & US-12 (`e50def7`):** `Notifier` adapter, `LogNotifier`, and `WhatsAppAdapter`. Validation: `run-2026-12-28T03-26-03-191Z`.
