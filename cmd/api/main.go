@@ -66,9 +66,11 @@ func main() {
 		log.Error("failed to initialize bcrypt hasher", "error", err)
 		os.Exit(1)
 	}
-	userRepo := repository.NewUserRepository(db.New(pool))
+	userRepo := repository.NewUserRepository(db.New(pool)).WithPool(pool)
 	authUC := usecase.NewAuthenticateUser(userRepo, hasher, tokenGen, cfg.JWTTTL, hasher.DummyHash())
 	authHandler := handler.NewAuthHandler(authUC, log)
+	createUserUC := usecase.NewCreateUser(userRepo, hasher)
+	userHandler := handler.NewUserHandler(createUserUC, userRepo, log)
 
 	router := chi.NewRouter()
 	router.Use(chimw.RequestID)
@@ -90,6 +92,12 @@ func main() {
 
 	router.Group(func(r chi.Router) {
 		r.Use(middleware.RequireAuth(tokenGen))
+
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.RequireRole("ADMIN"))
+			r.Post("/api/v1/users", userHandler.Create)
+			r.Get("/api/v1/users", userHandler.List)
+		})
 	})
 
 	srv := &http.Server{
