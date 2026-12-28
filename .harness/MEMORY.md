@@ -22,3 +22,28 @@
   - `go.mod` (`github.com/lucas-de-lima/gatekeeper`, `go 1.23`), Clean Arch folders (`cmd/api`, `internal/entity`, `internal/usecase`, `internal/infra/{web,repository,service}`), `internal/entity/errors.go` + `errors_test.go`, `Makefile` (`run`, `build`, `test`, `lint` via Docker `golangci-lint:v1.64.8`), `.golangci.yml`.
   - Windows host note: `go test -race` requires CGO/gcc, so local `Makefile` and `.harness/runner.mjs` use `go test -v -count=1 ./...` (`-race` reserved for Linux/CGO CI).
   - Verified by `run-2026-12-18T05-50-25-949Z` (`status: completed`, OTel `HTTP 200`) and independent `review-specialist` (`approved`, 0 blocking findings).
+
+- **US-02 (Infraestrutura de Dados e Docker) — `completed` (2026-12-23):**
+  - `docker-compose.yml` (`postgres:16-alpine`, `pg_isready` healthcheck, named volume `postgres_data`), `migrations/000001_init_tenants_and_users.{up,down}.sql` (UUID PKs generated in Go, globally unique `users.email`, `CHECK` constraints, `created_at`/`updated_at`, `deleted_at` on `users`), `sqlc.yaml` (`pgx/v5`, `emit_empty_slices: true`), queries in `internal/infra/repository/queries/`, generated `internal/infra/repository/db/`.
+  - `Makefile` extended with Dockerized `up`, `down`, `migrate-up`, `migrate-down`, `sqlc` targets (`migrate/migrate:v4.18.2`, `sqlc/sqlc:1.27.0`).
+  - `go.mod` updated with `github.com/jackc/pgx/v5` and `github.com/google/uuid` (Go directive bumped to `1.25.0` by `pgx/v5`).
+  - Verified by `run-2026-12-23T00-36-59-509Z` (`status: completed`) and independent `review-specialist` (`approved`, 0 blocking findings).
+
+- **US-03 (Logging e Configuração) — `completed` (2026-12-23):**
+  - `go.mod` / `go.sum`: added `github.com/joho/godotenv v1.5.1`.
+  - `internal/infra/config/config.go` + `config_test.go`: `Load()` with optional `.env` loading, defaults (`APP_ENV=development`, `HTTP_PORT=8080`, `LOG_LEVEL=info`), validation (`DATABASE_URL` required, `HTTP_PORT` `1..65535`, `LOG_LEVEL` case-insensitive).
+  - `internal/infra/logger/logger.go` + `logger_test.go`: `New(env, level, w)` (`TextHandler` in `development`, `JSONHandler` otherwise), typed context helpers (`WithRequestID`, `RequestIDFromContext`, `WithTenantID`, `TenantIDFromContext`).
+  - `internal/infra/web/middleware/logging.go` + `logging_test.go`: `RequestLogger` middleware with `responseWriter` wrapper (default `200`, duplicate `WriteHeader` guard, `Unwrap()`), logs `method`, `path` (no `RawQuery`/`Authorization`/`Cookie`), `status`, `latency_ms`, optional `request_id`/`tenant_id`; levels by status code.
+  - `cmd/api/main.go` and `.env.example` wired with non-secret defaults.
+  - Verified by `run-2026-12-23T01-24-06-194Z` (`status: completed`) and independent `review-specialist` (`approved`, 0 blocking findings).
+
+- **US-04 (Login e Autenticação JWT) — `completed` (2026-12-23):**
+  - `go.mod` / `go.sum`: added `golang.org/x/crypto`, `github.com/golang-jwt/jwt/v5`, `github.com/go-chi/chi/v5` (Go directive bumped to `1.26.0` by transitive deps).
+  - `internal/entity/user.go`: `User` struct (`PasswordHash` tagged `json:"-"`).
+  - `internal/infra/config/config.go` + `config_test.go` + `.env.example`: required `JWT_SECRET` (min 32 bytes), `JWT_TTL` (default `24h`, strictly `> 0`).
+  - `internal/infra/service/`: `bcrypt_hasher.go` (`Hash`, `Compare`, `DummyHash`), `jwt_token_generator.go` (HS256 `Generate` + `Parse` enforcing `WithValidMethods(HS256)`).
+  - `internal/usecase/authenticate_user.go` + `_test.go`: consumer-side interfaces, email normalization, dummy bcrypt compare on `ErrNotFound`, active check, safe `UserSummary` output.
+  - `internal/infra/repository/user_repository.go`: wraps `*db.Queries.GetUserByEmail` (`deleted_at IS NULL`), maps `pgx.ErrNoRows` -> `entity.ErrNotFound`.
+  - `internal/infra/web/handler/auth_handler.go` + `_test.go`: `POST /api/v1/login` (`http.MaxBytesReader` 1 MiB, `DisallowUnknownFields`, generic `401`).
+  - `cmd/api/main.go`: minimal wiring (`pgxpool` ping, `chi` router with `RequestID` + `RequestLogger` + `POST /api/v1/login`, server timeouts, graceful shutdown).
+  - Verified by `run-2026-12-23T01-36-41-747Z` (`status: completed`) and independent `review-specialist` (`approved`, 0 blocking findings).

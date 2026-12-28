@@ -93,11 +93,13 @@
       "path": "skills/engineering/grill-with-docs/SKILL.md",
       "roles": [
         "architect",
-        "backlog"
+        "backlog",
+        "challenger"
       ],
       "role_ids": [
         "architecture-specialist",
-        "backlog-specialist"
+        "backlog-specialist",
+        "challenger-specialist"
       ],
       "installed_path": ".harness/skills/curated/grill-with-docs/SKILL.md"
     },
@@ -107,11 +109,15 @@
       "path": "skills/productivity/grill-me/SKILL.md",
       "roles": [
         "master",
-        "architect"
+        "architect",
+        "engineer",
+        "challenger"
       ],
       "role_ids": [
         "master",
-        "architecture-specialist"
+        "architecture-specialist",
+        "engineering-specialist",
+        "challenger-specialist"
       ],
       "installed_path": ".harness/skills/curated/grill-me/SKILL.md"
     },
@@ -161,11 +167,13 @@
       "path": "skills/agent-security-hardening/SKILL.md",
       "roles": [
         "engineer",
-        "reviewer"
+        "reviewer",
+        "challenger"
       ],
       "role_ids": [
         "engineering-specialist",
-        "review-specialist"
+        "review-specialist",
+        "challenger-specialist"
       ],
       "installed_path": ".harness/skills/curated/agent-security-hardening/SKILL.md"
     },
@@ -215,11 +223,13 @@
       "path": "skills/change-impact/SKILL.md",
       "roles": [
         "engineer",
-        "qa"
+        "qa",
+        "challenger"
       ],
       "role_ids": [
         "engineering-specialist",
-        "qa-specialist"
+        "qa-specialist",
+        "challenger-specialist"
       ],
       "installed_path": ".harness/skills/curated/change-impact/SKILL.md"
     },

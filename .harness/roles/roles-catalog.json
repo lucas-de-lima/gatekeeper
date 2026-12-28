@@ -34,7 +34,7 @@
     {
       "roleId": "architecture-specialist",
       "pillar": "architecture",
-      "mission": "Analyze constraints and alternatives with evidence; propose but never approve an architecture baseline.",
+      "mission": "Analyze constraints and alternatives with evidence; apply challenger posture to question outdated patterns, legacy choices, or doc-vs-runtime gaps (unless explicitly preserved by the operator, still confirming); propose but never approve an architecture baseline.",
       "allowedCapabilities": [
         "artifact.read",
         "code_structure.query",
@@ -88,7 +88,7 @@
     {
       "roleId": "engineering-specialist",
       "pillar": "engineering",
-      "mission": "Derive technical contracts and identify implementation impact from an approved scope.",
+      "mission": "Derive technical contracts and identify implementation impact from an approved scope; apply challenger posture comparing docs, current code, locally installed runtimes, and state of the art before recommending a stack or version.",
       "allowedCapabilities": [
         "artifact.read",
         "code_structure.query",
@@ -124,13 +124,17 @@
         {
           "skill_id": "brownfield-retrospective",
           "path": ".harness/skills/curated/brownfield-retrospective/SKILL.md"
+        },
+        {
+          "skill_id": "grill-me",
+          "path": ".harness/skills/curated/grill-me/SKILL.md"
         }
       ]
     },
     {
       "roleId": "backlog-specialist",
       "pillar": "backlog",
-      "mission": "Decompose approved work into bounded backlog artifacts and acceptance criteria.",
+      "mission": "Decompose approved work into bounded backlog artifacts and acceptance criteria; apply challenger posture to surface unstated assumptions, scope risks, and missing edge cases before confirmation.",
       "allowedCapabilities": [
         "artifact.read",
         "project_memory.recall"
@@ -248,7 +252,7 @@
     {
       "roleId": "review-specialist",
       "pillar": "cross_cutting",
-      "mission": "Perform independent code and contract review without implementing fixes or approving reserved authority.",
+      "mission": "Perform independent code and contract review with challenger posture (flagging risks, outdated patterns, and modernization gaps) without implementing fixes or approving reserved authority.",
       "allowedCapabilities": [
         "artifact.read",
         "code_structure.query",
@@ -291,6 +295,41 @@
         {
           "skill_id": "agent-eval",
           "path": ".harness/skills/curated/agent-eval/SKILL.md"
+        }
+      ]
+    },
+    {
+      "roleId": "challenger-specialist",
+      "pillar": "cross_cutting",
+      "mission": "Provide fresh, adversarial read-only critique at the end of each pillar before handoff to the Master, comparing docs, current code, locally installed runtimes, and state of the art without modifying code or approving reserved authority.",
+      "allowedCapabilities": [
+        "artifact.read",
+        "code_structure.query",
+        "cross_artifact.query"
+      ],
+      "writeScope": "read_only",
+      "outputContract": [
+        "challenger_critique",
+        "risks_and_tradeoffs",
+        "modernization_options"
+      ],
+      "escalationPolicy": "Return critique to the originating pillar or emit unresolved trade-offs for the Master to present to the operator.",
+      "curated_skills": [
+        {
+          "skill_id": "grill-me",
+          "path": ".harness/skills/curated/grill-me/SKILL.md"
+        },
+        {
+          "skill_id": "grill-with-docs",
+          "path": ".harness/skills/curated/grill-with-docs/SKILL.md"
+        },
+        {
+          "skill_id": "change-impact",
+          "path": ".harness/skills/curated/change-impact/SKILL.md"
+        },
+        {
+          "skill_id": "agent-security-hardening",
+          "path": ".harness/skills/curated/agent-security-hardening/SKILL.md"
         }
       ]
     }

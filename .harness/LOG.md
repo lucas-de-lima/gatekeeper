@@ -32,3 +32,28 @@
   - First run (`run-2026-12-18T05-50-08-890Z`) failed on `go test -race` (`go: -race requires cgo` on Windows without gcc).
   - Updated `Makefile` and `.harness/runner.mjs` to `go test -v -count=1 ./...`; re-ran `node .harness/runner.mjs` -> `run-2026-12-18T05-50-25-949Z` (`status: completed`, `OTel Export: HTTP 200`).
 - **Next:** `US-02` (Infraestrutura de Dados e Docker — `docker-compose.yml` PostgreSQL 16, `golang-migrate`, Migration 001, `sqlc`).
+
+## 2026-12-23 — US-02: Infraestrutura de Dados e Docker (`completed`)
+
+- **Spec & Engineering (`backlog-specialist`, `engineering-specialist`):** Defined AC-01..AC-06 aligning with `ARCHITECTURE.md` (globally unique `users.email` in MVP, `created_at`/`updated_at` on both tables, `deleted_at` on `users`, UUID v7 in Go, `TEXT`/`VARCHAR` + `CHECK` constraints).
+- **TDD (`development-specialist`):** Red (`go test -v -count=1 ./...` failed missing `github.com/google/uuid`) -> Green (`go get` + `sqlc/sqlc:1.27.0 generate` + `go test -v -count=1 ./...`, `go vet ./...`, `go build -o bin/api ./cmd/api` passed).
+- **Independent Review (`review-specialist`):** `approved` with 0 blocking findings.
+- **Validation (`node .harness/runner.mjs`):** `run-2026-12-23T00-36-59-509Z` (`status: completed`).
+- **Next:** `US-03` (Logging e Configuração — `.env`, `slog` JSON, HTTP request logging middleware).
+
+## 2026-12-23 — US-03: Logging e Configuração (`completed`)
+
+- **Spec & Engineering (`backlog-specialist`, `engineering-specialist`):** Defined AC-01..AC-06 (`godotenv`, `log/slog` JSON/Text, context helpers, `RequestLogger` middleware, `.env.example`, no secret leakage).
+- **TDD (`development-specialist`):** Red (`go test -v -count=1 ./...` failed with missing non-test files) -> Green (`go test -v -count=1 ./...`, `go vet ./...`, `go build -o bin/api ./cmd/api` passed).
+- **Independent Review (`review-specialist`):** `approved` with 0 blocking findings.
+- **Validation (`node .harness/runner.mjs`):** `run-2026-12-23T01-24-06-194Z` (`status: completed`).
+- **Next:** `US-04` (Login e Autenticação JWT — `bcrypt`, `AuthenticateUser`, `POST /api/v1/login`).
+
+## 2026-12-23 — US-04: Login e Autenticação (JWT) (`completed`)
+
+- **Spec & Engineering (`backlog-specialist`, `engineering-specialist`):** Defined AC-01..AC-08 aligning with `ARCHITECTURE.md` (`bcrypt`, `golang-jwt/jwt/v5` HS256, globally unique `users.email` in MVP, `go-chi/chi/v5`).
+- **Challenger (`challenger-specialist`):** `PROCEED` with guardrails (`JWT_SECRET` >= 32 bytes, `JWT_TTL > 0`, `WithValidMethods(HS256)`, `http.MaxBytesReader`, generic `401` + dummy bcrypt compare on `ErrNotFound`, no secret/token logging).
+- **TDD (`development-specialist`):** Red (`go test -v -count=1 ./...` failed before implementation) -> Green (`go mod tidy`, `go test -v -count=1 ./...`, `go vet ./...`, `go build -o bin/api ./cmd/api` passed across all 8 test packages).
+- **Independent Review (`review-specialist`):** `approved` with 0 blocking findings (2 non-blocking notes: `!user.Active` returns before bcrypt compare; static dummy hash generation discards error).
+- **Validation (`node .harness/runner.mjs`):** `run-2026-12-23T01-36-41-747Z` (`status: completed`).
+- **Next:** `US-05` (Middleware de Tenant Context — intercept JWT, validate signature, inject `tenant_id` into `context.Context`).

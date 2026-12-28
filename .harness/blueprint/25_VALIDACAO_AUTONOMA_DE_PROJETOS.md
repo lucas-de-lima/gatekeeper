@@ -33,6 +33,20 @@ agentico" generalista — toda delegacao deve passar os paths exatos das
 subagente deve ler suas `SKILL.md` antes de responder), e concluir
 `onboarding_status: completed` **antes** de iniciar qualquer entrega de backlog.
 
+Antes de travar qualquer baseline como `CONFIRMED`, cada pilar aciona o
+**`challenger-specialist`** (`cross_cutting`, `read_only`, com `grill-me`,
+`grill-with-docs`, `change-impact` e `agent-security-hardening`) **ao final da
+propria etapa**, antes de entregar ao Master (se o host nao permitir delegacao
+aninhada, o pilar marca `challenge_pending` e o Master apenas roteia
+mecanicamente sem julgar o merito). O Master recebe o pacote maduro
+(`proposta inicial -> critica do Challenger -> proposta ajustada / trade-offs`)
+e sintetiza a secao **"Critical Challenges / Risks / Modernization"** sem
+alterar codigo ou dependencias sem aprovacao. Nao aceitar passivamente versoes
+antigas, stacks legadas ou escolhas de doc antigo como verdade absoluta,
+**a menos que** o operador tenha dito explicitamente desde o inicio para
+preserva-las; mesmo assim, confirmar com o operador antes de promover para
+`CONFIRMED`.
+
 Sem identificacao suficiente, produza `needs_input` ou `blocked`. Nao inferir
 apenas pelo nome da pasta.
 
@@ -161,6 +175,7 @@ Para mudanca de codigo:
 - revisor sem write scope verifica diff e evidencias
 - QA verifica testes
 - Master coordena sem substituir especialistas
+- especialistas estrategicos (`architecture-specialist`, `engineering-specialist`, `backlog-specialist`, `review-specialist`) exercem postura **Challenger** (questionam versoes, riscos e escolhas antigas sem alterar nada sem aprovacao)
 - findings bloqueantes impedem encerramento
 
 Somente quando aplicavel: arquitetura autoriza fronteiras, Lucas autoriza
