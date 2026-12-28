@@ -88,6 +88,10 @@ func main() {
 	})
 	router.Post("/api/v1/login", authHandler.Login)
 
+	router.Group(func(r chi.Router) {
+		r.Use(middleware.RequireAuth(tokenGen))
+	})
+
 	srv := &http.Server{
 		Addr:              fmt.Sprintf(":%d", cfg.HTTPPort),
 		Handler:           router,
